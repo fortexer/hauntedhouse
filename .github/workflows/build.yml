@@ -70,6 +70,9 @@ jobs:
           MF=android/app/src/main/AndroidManifest.xml
           sed -i 's/<activity\b/<activity android:screenOrientation="sensorLandscape"/' $MF
           grep -n "screenOrientation" $MF
+          # Let the app resolve Myket intents (myket://) on Android 11+
+          sed -i 's#</manifest>#    <queries><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="myket"/></intent><package android:name="ir.mservices.market"/></queries>\n</manifest>#' $MF
+          grep -q 'scheme="myket"' $MF || { echo "::error::Myket queries not applied"; exit 1; }
           [ "$(grep -c 'android:screenOrientation="sensorLandscape"' $MF)" = "1" ] || { echo "::error::Landscape lock was NOT applied to AndroidManifest.xml"; exit 1; }
 
       # RELEASE build only (never assembleDebug)
